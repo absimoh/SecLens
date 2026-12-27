@@ -1,18 +1,20 @@
 # SecLens
 
-**A passive, permission-based web security posture inspection CLI.**
+**A passive, permission-based web security posture inspection CLI built with Python.**
 
-SecLens reviews common HTTP response security headers for one URL you are authorized to assess. It is an intentionally bounded first release: one request, no redirects, no crawling, no port scanning, and no exploitation.
+SecLens makes one HTTP request to a URL you are authorized to assess, reviews selected response security headers, and creates a readable report. It is a lightweight configuration-review aid, not a vulnerability scanner.
 
 > **Authorization:** Use only against websites you own or are explicitly authorized to assess.
 
 ## Features
 
-- Checks five common security response headers: HSTS, CSP, X-Content-Type-Options, Referrer-Policy, and Permissions-Policy.
-- Human-readable and JSON reports.
-- Optional report file output.
-- Redirects disabled and request timeout bounded.
-- Unit tests for URL validation and header assessment.
+- Reviews five common HTTP security response headers: HSTS, CSP, X-Content-Type-Options, Referrer-Policy, and Permissions-Policy.
+- Flags missing headers and selected invalid values for review.
+- Text, JSON, and standalone HTML reports.
+- Summary counts for PASS, REVIEW, and SKIP.
+- Configurable request timeout.
+- Redirects disabled; response body is not downloaded.
+- Unit tests for checks, URL validation, and report rendering.
 
 ## Requirements
 
@@ -21,83 +23,87 @@ SecLens reviews common HTTP response security headers for one URL you are author
 
 ## Install (Windows PowerShell)
 
-```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -e ".[dev]"
-```
+    py -3 -m venv .venv
+    .\.venv\Scripts\Activate.ps1
+    python -m pip install --upgrade pip
+    pip install -e ".[dev]"
 
-If script activation is blocked in the current terminal:
+If PowerShell blocks activation in the current terminal:
 
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\.venv\Scripts\Activate.ps1
-```
+    Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+    .\.venv\Scripts\Activate.ps1
 
 ## Usage
 
-Text report:
+Default text report:
 
-```powershell
-seclens https://example.com
-```
+    seclens https://example.com
 
 JSON report:
 
-```powershell
-seclens https://example.com --json
-```
+    seclens https://example.com --format json
 
-Save output:
+HTML report saved to a file:
 
-```powershell
-seclens https://example.com --output review.txt
-```
+    seclens https://example.com --format html --output reports/review.html
 
-Run tests:
+Custom timeout:
 
-```powershell
-pytest -q
-```
+    seclens https://example.com --timeout 12
+
+The --json shortcut is also supported.
+
+Run the test suite:
+
+    pytest -q
+
+Check the installed version:
+
+    seclens --version
 
 ## Result meanings
 
 | Status | Meaning |
 |---|---|
-| PASS | The header exists. Presence alone does not prove its value is secure. |
-| REVIEW | The header is absent and may deserve review. |
+| PASS | The header exists and passed the limited check performed by SecLens. This does not prove the value is secure. |
+| REVIEW | The header is missing or a selected value check did not pass. |
 | SKIP | The check is not applicable to the supplied transport, such as HSTS over plain HTTP. |
 
-Recommendations are informational and intentionally generic. Validate policy changes against the application and deployment architecture before applying them.
+Severity is a general review priority, not a confirmed risk rating. Recommendations must be evaluated against the application's architecture and compatibility requirements.
+
+## Scope and limitations
+
+SecLens performs one GET request and does not follow redirects, crawl pages, scan ports, enumerate paths, or exploit vulnerabilities. It reviews only the response headers returned for that request. It does not inspect every route, subdomain, browser behavior, or application-specific policy.
 
 ## Project structure
 
-```text
-seclens/
-├── seclens/
-│   ├── __init__.py
-│   ├── checks.py
-│   ├── cli.py
-│   ├── http.py
-│   └── report.py
-├── tests/
-│   ├── test_checks.py
-│   └── test_http.py
-├── .gitignore
-├── LICENSE
-└── pyproject.toml
-```
+    SecLens/
+    ├── seclens/
+    │   ├── __init__.py
+    │   ├── checks.py
+    │   ├── cli.py
+    │   ├── http.py
+    │   └── report.py
+    ├── tests/
+    │   ├── test_checks.py
+    │   ├── test_http.py
+    │   └── test_report.py
+    ├── .gitignore
+    ├── LICENSE
+    ├── pyproject.toml
+    └── README.md
 
 ## Roadmap
 
 - [x] Passive security-header checks
 - [x] Text and JSON reports
-- [x] Unit tests for core validation and checks
+- [x] HTML report export
+- [x] Basic value checks for selected headers
+- [x] Bounded request timeout and redirect handling
+- [x] Unit tests
 - [ ] TLS certificate metadata review
-- [ ] HTML report export
 - [ ] Configurable checks and severity mapping
 
 ## Disclaimer
 
-SecLens is an educational defensive utility, not a substitute for a professional security assessment. Its output is not a vulnerability verdict.
+SecLens is an educational defensive utility, not a substitute for a professional security assessment. Its output is informational and should not be treated as a vulnerability verdict.
