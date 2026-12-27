@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "seclens"
+version = "0.1.0"
+description = "A passive, permission-based web security posture inspection CLI."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Abbas Al-Mokhtafi" }]
+dependencies = ["requests>=2.31.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0.0", "ruff>=0.5.0"]
+
+[project.scripts]
+seclens = "seclens.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["seclens*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
